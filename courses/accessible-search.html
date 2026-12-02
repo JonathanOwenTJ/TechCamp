@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build a shareable search box | TechCamp</title>
+<style>
+body{font:17px/1.65 system-ui,sans-serif;margin:0;color:#202938;background:#f5f7fa}
+main{max-width:800px;margin:auto;padding:2rem 1.2rem 4rem}a{color:#1456a2}pre{overflow:auto;background:#17202c;color:#f5f7fa;padding:1rem;border-radius:.5rem;font-size:.85rem}code{font-family:ui-monospace,monospace}label{display:block;font-weight:700}input{box-sizing:border-box;width:min(100%,35rem);padding:.7rem;font:inherit;border:1px solid #667;border-radius:.35rem}.demo{background:white;border:1px solid #ccd4df;border-radius:.5rem;padding:1rem}h1,h2{line-height:1.2}small{color:#495569}
+</style>
+</head>
+<body><main>
+<p><a href="../courses.html">← Courses</a></p>
+<h1>Build a shareable search box with JavaScript</h1>
+<p>Learn how a small collection can be filtered as a visitor types, how a search can survive a page refresh, and why text from a query should be treated as data.</p>
+<h2>Try it</h2>
+<div class="demo">
+<label for="query">Search the sample collection</label>
+<input id="query" type="search" maxlength="80" placeholder="Try JavaScript or 学习" autocomplete="off">
+<p id="result-count" aria-live="polite"></p>
+<ul id="results"></ul>
+</div>
+<p>Type a term, copy the address, then reload the page. Clear the field to remove the <code>q</code> parameter. Other query parameters and the page fragment stay in the URL. The demo filters three items in this page; it does not search the web or submit a form.</p>
+<h2>Markup</h2>
+<p>Associate a visible label with the field and announce the number of results. A search field is still usable with the keyboard and browser controls.</p>
+<pre><code>&lt;label for=&quot;query&quot;&gt;Search the sample collection&lt;/label&gt;
+&lt;input id=&quot;query&quot; type=&quot;search&quot; maxlength=&quot;80&quot;&gt;
+&lt;p id=&quot;result-count&quot; aria-live=&quot;polite&quot;&gt;&lt;/p&gt;
+&lt;ul id=&quot;results&quot;&gt;&lt;/ul&gt;</code></pre>
+<h2>JavaScript</h2>
+<p>Put this script after the markup. It normalizes the query and each entry before checking for a substring. <code>URLSearchParams</code> handles encoding in the address; <code>replaceState</code> updates the current history entry rather than creating one entry per keystroke.</p>
+<pre><code>const entries = [
+  { title: &quot;JavaScript search basics&quot;, category: &quot;Web development&quot; },
+  { title: &quot;学习资源整理&quot;, category: &quot;Study skills&quot; },
+  { title: &quot;AI image prompts&quot;, category: &quot;Creative tools&quot; }
+];
+const input = document.querySelector(&quot;#query&quot;);
+const results = document.querySelector(&quot;#results&quot;);
+const status = document.querySelector(&quot;#result-count&quot;);
+
+function normalize(value) {
+  return value.normalize(&quot;NFKC&quot;).toLocaleLowerCase().trim();
+}
+
+function render() {
+  const term = normalize(input.value);
+  const matches = entries.filter((entry) =&gt;
+    normalize(`${entry.title} ${entry.category}`).includes(term)
+  );
+  results.replaceChildren();
+  for (const entry of matches) {
+    const item = document.createElement(&quot;li&quot;);
+    item.textContent = `${entry.title} — ${entry.category}`;
+    results.append(item);
+  }
+  status.textContent = `${matches.length} result(s)`;
+}
+
+function saveQuery() {
+  const url = new URL(window.location.href);
+  const query = input.value.trim();
+  if (query) url.searchParams.set(&quot;q&quot;, query);
+  else url.searchParams.delete(&quot;q&quot;);
+  history.replaceState(null, &quot;&quot;, url.pathname + url.search + url.hash);
+}
+
+input.value = (new URLSearchParams(location.search).get(&quot;q&quot;) || &quot;&quot;).slice(0, 80);
+render();
+input.addEventListener(&quot;input&quot;, (event) =&gt; {
+  if (event.isComposing) return;
+  render();
+  saveQuery();
+});
+input.addEventListener(&quot;compositionend&quot;, () =&gt; {
+  render();
+  saveQuery();
+});</code></pre>
+<h2>Things to check</h2>
+<ul><li>Search for <code>学习</code>, refresh, and confirm the query and one matching result return.</li><li>Enter a term with no match; the count should be zero. Clear the query; all sample items should return.</li><li>Try a Chinese input method: composition events prevent intermediate text from repeatedly filtering while a character is being composed.</li><li><code>textContent</code> displays a query or title as text instead of interpreting HTML. If you later accept links from users, validate the URL and allowed schemes separately.</li></ul>
+<p>For a real catalog, decide where the entries come from, apply equivalent checks on the server if it receives a query, and consider ranking or paging as the data grows. NFKC and lowercase matching are simple examples, not a complete search or language-specific collation strategy.</p>
+<h2>A real catalog example</h2>
+<p><a href="https://resources.packscena.com/">Resource Planet</a> is a Chinese learning and creative resources directory operated by the contributor. Its public search form uses a <code>q</code> parameter and its catalog script reads it back; the example above is a small teaching implementation, not a copy of the site's full search logic. Browsing is currently free; individual materials may lead to third-party cloud drives.</p>
+<p><small>Written by Jake Tao with AI assistance for TechCamp. No user data is sent by this sample page.</small></p>
+<script>const entries = [
+  { title: "JavaScript search basics", category: "Web development" },
+  { title: "学习资源整理", category: "Study skills" },
+  { title: "AI image prompts", category: "Creative tools" }
+];
+const input = document.querySelector("#query");
+const results = document.querySelector("#results");
+const status = document.querySelector("#result-count");
+
+function normalize(value) {
+  return value.normalize("NFKC").toLocaleLowerCase().trim();
+}
+
+function render() {
+  const term = normalize(input.value);
+  const matches = entries.filter((entry) =>
+    normalize(`${entry.title} ${entry.category}`).includes(term)
+  );
+  results.replaceChildren();
+  for (const entry of matches) {
+    const item = document.createElement("li");
+    item.textContent = `${entry.title} — ${entry.category}`;
+    results.append(item);
+  }
+  status.textContent = `${matches.length} result(s)`;
+}
+
+function saveQuery() {
+  const url = new URL(window.location.href);
+  const query = input.value.trim();
+  if (query) url.searchParams.set("q", query);
+  else url.searchParams.delete("q");
+  history.replaceState(null, "", url.pathname + url.search + url.hash);
+}
+
+input.value = (new URLSearchParams(location.search).get("q") || "").slice(0, 80);
+render();
+input.addEventListener("input", (event) => {
+  if (event.isComposing) return;
+  render();
+  saveQuery();
+});
+input.addEventListener("compositionend", () => {
+  render();
+  saveQuery();
+});</script>
+</main></body></html>
