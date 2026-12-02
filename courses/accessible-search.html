@@ -80,7 +80,7 @@ input.addEventListener(&quot;compositionend&quot;, () =&gt; {
 <p>For a real catalog, decide where the entries come from, apply equivalent checks on the server if it receives a query, and consider ranking or paging as the data grows. NFKC and lowercase matching are simple examples, not a complete search or language-specific collation strategy.</p>
 <h2>A real catalog example</h2>
 <p><a href="https://resources.packscena.com/">Resource Planet</a> is a Chinese learning and creative resources directory operated by the contributor. Its public search form uses a <code>q</code> parameter and its catalog script reads it back; the example above is a small teaching implementation, not a copy of the site's full search logic. Browsing is currently free; individual materials may lead to third-party cloud drives.</p>
-<p><small>Written by Jake Tao with AI assistance for TechCamp. No user data is sent by this sample page.</small></p>
+<p><small>Written by Jake Tao with AI assistance for TechCamp. The query is included in the page URL; sharing or reloading that URL can reveal it to other people and the web server. Do not search for sensitive information.</small></p>
 <script>const entries = [
   { title: "JavaScript search basics", category: "Web development" },
   { title: "学习资源整理", category: "Study skills" },
